@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useRef, useState } from 'react';
+import { Suspense, use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -22,7 +22,7 @@ import BeforeAfterSlider from '@/components/issue/BeforeAfterSlider';
 import CalloutCardModal from '@/components/issue/CalloutCardModal';
 import { cn, getDaysIgnored } from '@/lib/utils';
 
-export default function IssueDetailPage({
+function IssueDetailContent({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -35,6 +35,11 @@ export default function IssueDetailPage({
   const [showCallout, setShowCallout] = useState(false);
   const [copied, setCopied] = useState(false);
   const [uploadingAfter, setUploadingAfter] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   if (!issue) {
     return (
@@ -51,7 +56,9 @@ export default function IssueDetailPage({
   }
 
   const isUpvoted = upvotedIds.includes(issue.id);
-  const daysIgnored = getDaysIgnored(issue.created_at, issue.status);
+  const daysIgnored = mounted
+    ? getDaysIgnored(issue.created_at, issue.status)
+    : 0;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(issue.complaint_draft);
@@ -249,11 +256,17 @@ export default function IssueDetailPage({
               onClick={handleCopy}
               className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
             >
-              {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+              {copied ? (
+                <Check className="h-3 w-3 text-emerald-600" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
               {copied ? 'Copied' : 'Copy'}
             </button>
             <a
-              href={`mailto:grievance@ccmc.gov.in?subject=${encodeURIComponent(issue.title)}&body=${encodeURIComponent(issue.complaint_draft)}`}
+              href={`mailto:grievance@ccmc.gov.in?subject=${encodeURIComponent(
+                issue.title
+              )}&body=${encodeURIComponent(issue.complaint_draft)}`}
               className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700"
             >
               <Mail className="h-3 w-3" />
@@ -273,5 +286,23 @@ export default function IssueDetailPage({
         onClose={() => setShowCallout(false)}
       />
     </div>
+  );
+}
+
+export default function IssueDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F8FAFC] px-4 pt-6">
+          <div className="skeleton-shimmer h-64 w-full rounded-3xl" />
+        </div>
+      }
+    >
+      <IssueDetailContent params={params} />
+    </Suspense>
   );
 }
