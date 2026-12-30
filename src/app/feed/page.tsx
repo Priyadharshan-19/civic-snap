@@ -1,6 +1,6 @@
-'use client';
+\'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import IssueCard from '@/components/issue/IssueCard';
 import FilterPills, { type FilterOption } from '@/components/ui/FilterPills';
@@ -11,6 +11,11 @@ export default function FeedPage() {
   const { issues, loadingIssues, t } = useApp();
   const [sortBy, setSortBy] = useState<'upvotes' | 'ignored' | 'newest'>('upvotes');
   const [areaFilter, setAreaFilter] = useState<string>('all');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const areaOptions: FilterOption[] = [
     { value: 'all', label: t('filterAll') },
@@ -27,20 +32,29 @@ export default function FeedPage() {
 
   const displayedIssues = useMemo(() => {
     const filtered = issues.filter((item) => {
-      if (areaFilter === 'urgent') return item.severity === 'urgent' && item.status !== 'fixed';
-      if (areaFilter === 'my_ward') return item.ward.toLowerCase().includes('rs puram');
-      if (areaFilter === 'fixed') return item.status === 'fixed';
+      if (areaFilter === 'urgent') {
+        return item.severity === 'urgent' && item.status !== 'fixed';
+      }
+      if (areaFilter === 'my_ward') {
+        return item.ward.toLowerCase().includes('rs puram');
+      }
+      if (areaFilter === 'fixed') {
+        return item.status === 'fixed';
+      }
       return true;
     });
 
     return [...filtered].sort((a, b) => {
       if (sortBy === 'upvotes') return b.upvotes_count - a.upvotes_count;
-      if (sortBy === 'ignored') {
-        return getDaysIgnored(b.created_at, b.status) - getDaysIgnored(a.created_at, a.status);
+      if (sortBy === 'ignored' && mounted) {
+        return (
+          getDaysIgnored(b.created_at, b.status) -
+          getDaysIgnored(a.created_at, a.status)
+        );
       }
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
-  }, [issues, areaFilter, sortBy]);
+  }, [issues, areaFilter, sortBy, mounted]);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] px-4 pb-8 pt-5">
@@ -89,7 +103,7 @@ export default function FeedPage() {
 
       {/* Feed List */}
       <div className="space-y-3">
-        {loadingIssues ? (
+        {loadingIssues || !mounted ? (
           <>
             <SkeletonCard />
             <SkeletonCard />
