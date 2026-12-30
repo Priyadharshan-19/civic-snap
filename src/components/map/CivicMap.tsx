@@ -1,6 +1,7 @@
 'use client';
 
 import 'leaflet/dist/leaflet.css';
+import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import { createIssuePinIcon } from '@/components/map/IssuePin';
 import type { Issue } from '@/types';
@@ -23,14 +24,29 @@ export default function CivicMap({
   selectedIssue,
   onSelectIssue,
 }: CivicMapProps) {
+  const [mounted, setMounted] = useState(false);
   const defaultCenter: [number, number] = [11.012, 76.962];
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="skeleton-shimmer flex h-full w-full items-center justify-center bg-slate-100">
+        <p className="text-xs font-semibold text-slate-400">Loading live map...</p>
+      </div>
+    );
+  }
 
   return (
     <MapContainer
+      key="civic-snap-leaflet-map"
       center={defaultCenter}
       zoom={13}
       zoomControl={false}
-      className="h-full w-full z-0"
+      style={{ height: '100%', width: '100%' }}
+      className="z-0"
     >
       <TileLayer
         attribution='&copy; <a href="https://carto.com/">CARTO</a>'

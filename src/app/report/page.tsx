@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { recordStreakAction } from '@/lib/streak';
 import { cn } from '@/lib/utils';
 import type { Issue, IssueCategory, Severity } from '@/types';
 
@@ -225,6 +226,7 @@ export default function ReportPage() {
         localStorage.setItem('civic_snap_my_reports', String(prevCount + 1));
       }
 
+      recordStreakAction();
       setSubmitted(true);
       setTimeout(() => {
         router.push('/');
