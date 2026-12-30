@@ -4,8 +4,10 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { recordStreakAction } from '@/lib/streak';
 import { mockIssues } from '@/data/mockIssues';
-import { translations, type TranslationKey } from '@/lib/i18n';
+import { DICTIONARY } from '@/lib/i18n';
 import type { Issue, Language } from '@/types';
+
+type TranslationKey = keyof typeof DICTIONARY.en;
 
 interface AppContextType {
   issues: Issue[];
@@ -130,7 +132,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [myReportsCount, upvotedIds.length]);
 
   const t = (key: TranslationKey): string => {
-    return translations[language]?.[key] || translations.en[key] || key;
+    return DICTIONARY[language]?.[key] || DICTIONARY.en[key] || key;
   };
 
   return (
