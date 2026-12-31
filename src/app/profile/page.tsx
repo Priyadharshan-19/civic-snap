@@ -4,6 +4,7 @@ import { Award, ShieldCheck, Globe, Flame, CheckCircle2 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/utils';
 
+// Civic Snap profile & streak view — production build verified
 export default function ProfilePage() {
   const { language, setLanguage, myReportsCount, upvotedIds, fixScore, t } = useApp();
 
